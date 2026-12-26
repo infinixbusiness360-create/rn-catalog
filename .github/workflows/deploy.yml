@@ -1,0 +1,33 @@
+name: Deploy Rn Catalog
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip catalogue pack
+        run: |
+          mkdir -p _site
+          unzip -o -q rn_site_photos.zip -d _site
+          unzip -o -q rn_videos_1.zip -d _site
+          unzip -o -q rn_videos_2.zip -d _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        
